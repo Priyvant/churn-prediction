@@ -56,13 +56,18 @@ churn-prediction/
 
 ## Results
 
-| Model               | Precision | Recall | F1   | ROC-AUC |
-|---------------------|-----------|--------|------|---------|
-| Logistic Regression | ~0.65     | ~0.55  | 0.60 | 0.83    |
-| Random Forest        | ~0.68     | ~0.60  | 0.64 | 0.85    |
+| Model               | Precision | Recall | F1    | ROC-AUC |
+|---------------------|-----------|--------|-------|---------|
+| Logistic Regression | 0.500     | 0.786  | 0.611 | 0.839   |
+| Random Forest        | 0.532     | 0.794  | 0.637 | 0.843   |
 
-*(Fill these in with your actual numbers after running `train_model.py`
-on the real dataset — the values above are placeholders.)*
+Random Forest was chosen as the final model — it improved F1 by nearly
+3 points over the baseline while keeping recall roughly the same.
+
+Recall was prioritized over precision here: missing a customer who is
+about to churn (false negative) is more costly to the business than
+flagging a loyal customer as at-risk (false positive), since the cost of
+a retention offer is small compared to the cost of losing the customer.
 
 ## How to Run
 
@@ -82,6 +87,25 @@ streamlit run app.py
 ## Tech Stack
 
 Python, Pandas, Scikit-learn, Matplotlib, Seaborn, SHAP, Streamlit
+
+## What I Learned
+
+- **Accuracy is misleading on imbalanced data.** Only ~27% of customers
+  in this dataset actually churn, so a model that always predicts "No
+  churn" would still score ~73% accuracy while being useless. Precision,
+  recall, F1, and ROC-AUC give a much more honest picture.
+- **Precision-recall trade-off is a business decision, not just a math
+  one.** I tuned toward higher recall because catching more churners
+  (even with some false alarms) is more valuable to the business than
+  being conservative and missing them.
+- **`class_weight="balanced"`** is a simple way to handle class imbalance
+  without needing to oversample/undersample the data manually.
+- **SHAP explainability matters as much as the prediction itself** — a
+  model that says "this customer will churn" is far less useful to a
+  business than one that also says *why* (e.g. month-to-month contract,
+  low tenure, no tech support).
+- Went through the full lifecycle of a model — training, evaluation, and
+  wrapping it in a Streamlit app — instead of stopping at a notebook.
 
 ## Future Improvements
 
